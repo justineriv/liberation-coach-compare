@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Liberation Coach homepage concepts: desktop and mobile</title>
+<style>
+:root{--bg:#eef3f2;--ink:#10201e;--teal:#0f6f69;--line:#cfdcd9;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding:14px 24px;background:var(--white);border-bottom:1px solid var(--line)}
+.bar h1{font-size:17px;font-weight:600;margin-right:auto}
+.group{display:flex;gap:6px;align-items:center}
+.group span{font-size:13px;color:#4a5a57;margin-right:4px}
+.seg{display:inline-flex;border:1px solid var(--teal);border-radius:6px;overflow:hidden}
+.seg button{font:600 14px/1 inherit;font-family:inherit;padding:10px 16px;border:0;background:var(--white);color:var(--teal);cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
+.seg button+button{border-left:1px solid var(--teal)}
+.seg button[aria-pressed="true"]{background:var(--teal);color:var(--white)}
+.seg button:focus-visible{outline:3px solid #d2ab2e;outline-offset:-3px}
+.open{font-size:14px;font-weight:600;color:var(--white);background:var(--teal);text-decoration:none;padding:10px 16px;border-radius:6px}
+.stage{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:24px}
+.frame{background:var(--white);box-shadow:0 10px 40px rgba(16,32,30,.15);overflow:hidden;position:relative}
+.frame iframe{border:0;display:block;transform-origin:0 0;background:var(--white)}
+.desk{border-radius:8px}
+.phone{border-radius:28px;border:10px solid #1b2624}
+.note{font-size:13px;color:#4a5a57;text-align:center;padding:0 24px 20px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Liberation Coach: homepage concepts</h1>
+  <div class="group"><span>Design</span>
+    <div class="seg" id="design">
+      <button type="button" data-v="a" aria-pressed="true">A</button>
+      <button type="button" data-v="b" aria-pressed="false">B</button>
+      <button type="button" data-v="c" aria-pressed="false">C</button>
+    </div>
+  </div>
+  <div class="group"><span>View</span>
+    <div class="seg" id="view">
+      <button type="button" data-v="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-v="mobile" aria-pressed="false">Mobile</button>
+    </div>
+  </div>
+  <a class="open" id="open" href="https://justineriv.github.io/liberation-coach-home-a/" target="_blank" rel="noopener">Open full page</a>
+</div>
+<div class="stage"><div class="frame desk" id="frame"><iframe id="ifr" title="Homepage concept preview" src="https://justineriv.github.io/liberation-coach-home-a/"></iframe></div></div>
+<p class="note" id="note"></p>
+<script>
+(function(){
+  var SIZES={desktop:{w:1536,h:864},mobile:{w:375,h:812}};
+  var state={d:'a',v:'desktop'};
+  var frame=document.getElementById('frame'),ifr=document.getElementById('ifr'),open=document.getElementById('open'),note=document.getElementById('note');
+  function src(){return 'https://justineriv.github.io/liberation-coach-home-'+state.d+'/';}
+  function fit(){
+    var s=SIZES[state.v];
+    var availW=document.querySelector('.stage').clientWidth-48-(state.v==='mobile'?20:0);
+    var availH=window.innerHeight-document.querySelector('.bar').offsetHeight-90;
+    var k=Math.min(1,availW/s.w,state.v==='desktop'?availH/s.h:10);
+    ifr.style.width=s.w+'px';ifr.style.height=s.h+'px';ifr.style.transform='scale('+k+')';
+    var bd=state.v==='mobile'?20:0;
+    frame.style.width=(Math.round(s.w*k)+bd)+'px';frame.style.height=(Math.round(s.h*k)+bd)+'px';
+    frame.className='frame '+(state.v==='mobile'?'phone':'desk');
+    note.textContent='Design '+state.d.toUpperCase()+' at '+s.w+' x '+s.h+(k<1?' (shown at '+Math.round(k*100)+'% to fit your screen)':'')+'. Scroll inside the preview to see the whole page.';
+  }
+  function bind(id,key){
+    document.getElementById(id).addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      state[key]=b.dataset.v;
+      this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+      if(key==='d'){ifr.src=src();open.href=src();}
+      fit();
+    });
+  }
+  bind('design','d');bind('view','v');
+  window.addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>
